@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>秘密空间</title>
   <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       padding: 50px 40px 60px;
       min-height: 100vh;
-      box-sizing: border-box;
       -webkit-text-size-adjust: 100%;
     }
     main {
@@ -22,9 +22,7 @@
       word-break: break-all;
       line-height: 1.6;
     }
-    .red-text {
-      color: red;
-    }
+    .red-text { color: red; }
     .copy-btn {
       display: inline-block;
       margin-left: 8px;
@@ -37,7 +35,6 @@
       border-radius: 6px;
       vertical-align: middle;
       cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
     }
     .up-link {
       display: block;
@@ -48,23 +45,69 @@
       font-weight: bold;
       line-height: 1.4;
       color: #fff;
-      text-decoration: none;
+      border: none;
+      width: 100%;
       background: #ff69b4;
       border-radius: 12px;
       box-shadow: 0 8px 18px rgba(255, 105, 180, .32);
+      cursor: pointer;
+      font-family: inherit;
     }
     .up-link:active { transform: scale(.985); }
     .up-link small {
-      display: block;
-      margin-top: 6px;
-      font-size: 12px;
-      font-weight: normal;
-      opacity: .9;
+      display: block; margin-top: 6px;
+      font-size: 12px; font-weight: normal; opacity: .9;
     }
+    #uploadView {
+      display: none;
+      max-width: 320px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .camera { font-size: 44px; line-height: 1; }
+    .up-title {
+      margin: 14px 0 8px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #ff69b4;
+    }
+    .up-sub { color: #aaa; font-size: 14px; margin-bottom: 22px; }
+    .label { color: #999; font-size: 15px; margin-bottom: 12px; }
+    .bar { display: flex; gap: 6px; margin: 0 0 12px; }
+    .seg {
+      flex: 1; height: 10px; border-radius: 6px;
+      background: #ffe0ef; transition: background .3s ease;
+    }
+    .seg.on { background: #ff69b4; }
+    .count { color: #888; font-size: 16px; margin-bottom: 24px; }
+    .pick {
+      display: inline-block;
+      padding: 14px 40px;
+      border-radius: 999px;
+      background: #ff69b4;
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      box-shadow: 0 8px 18px rgba(255, 105, 180, .32);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pick[disabled] { opacity: .6; box-shadow: none; }
+    .ok { color: #22c55e; font-size: 15px; margin-top: 18px; display: none; }
+    .back {
+      display: inline-block;
+      margin-top: 26px;
+      color: #bbb;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    input[type=file] { display: none; }
   </style>
 </head>
 <body>
-  <main>
+
+<main id="mainView">
 要辅助的请弟弟随手任务，10秒钟完成<br>
 复制下面这条红字评论<br>
 <span class="red-text">www、爱吞.fun</span><button class="copy-btn">复制</button><br>
@@ -75,40 +118,113 @@
 粘贴到浏览器打开<br>
 <span class="link-text">https://v.v8l.cn/s/dzajkPX</span><button class="copy-btn">复制</button>
 
-<a class="up-link" href="https://www.爱吞.fun/upload/">
-📸 上传评论截图，领口令
-<small>传满 3 张自动领取</small>
-</a>
-  </main>
-  <script>
-    document.querySelectorAll('.copy-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var prev = btn.previousElementSibling;
-        var text = prev ? prev.textContent.trim() : '';
-        if (!text) return;
-        var done = function () {
-          btn.textContent = '已复制';
-          setTimeout(function () { btn.textContent = '复制'; }, 1500);
-        };
-        var fallback = function () {
-          var ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.top = '-9999px';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          try { document.execCommand('copy'); done(); }
-          catch (e) { alert('复制失败，请长按文字手动复制'); }
-          document.body.removeChild(ta);
-        };
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(text).then(done).catch(fallback);
-        } else {
-          fallback();
-        }
-      });
+<button class="up-link" id="goUpload">📸 上传评论截图，领口令<small>传满 3 张自动领取</small></button>
+</main>
+
+<div id="uploadView">
+  <div class="camera">📸</div>
+  <div class="up-title">上传评论截图，自动领口令</div>
+  <div class="up-sub">上传 3 张评论截图即可领取</div>
+
+  <div class="label">上传进度：</div>
+  <div class="bar">
+    <div class="seg"></div>
+    <div class="seg"></div>
+    <div class="seg"></div>
+  </div>
+  <div class="count" id="count">0/3</div>
+
+  <button class="pick" id="pick">+ 选择图片</button>
+  <div class="ok" id="ok">上传成功，正在跳转…</div>
+  <input type="file" id="file" accept="image/*" multiple>
+
+  <a class="back" href="#" id="back">← 返回上一页</a>
+</div>
+
+<script>
+  var TARGET_URL = "https://v.v8l.cn/s/dzajkPX";
+
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var prev = btn.previousElementSibling;
+      var text = prev ? prev.textContent.trim() : '';
+      if (!text) return;
+      var done = function () {
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = '复制'; }, 1500);
+      };
+      var fallback = function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); done(); }
+        catch (e) { alert('复制失败，请长按文字手动复制'); }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
     });
-  </script>
+  });
+
+  var mainView = document.getElementById('mainView');
+  var uploadView = document.getElementById('uploadView');
+  document.getElementById('goUpload').addEventListener('click', function () {
+    mainView.style.display = 'none';
+    uploadView.style.display = 'block';
+    window.scrollTo(0, 0);
+  });
+  document.getElementById('back').addEventListener('click', function (e) {
+    e.preventDefault();
+    uploadView.style.display = 'none';
+    mainView.style.display = 'block';
+    window.scrollTo(0, 0);
+  });
+
+  var MAX = 3;
+  var files = [];
+  var pick = document.getElementById('pick');
+  var fileInput = document.getElementById('file');
+  var countEl = document.getElementById('count');
+  var okEl = document.getElementById('ok');
+  var segs = document.querySelectorAll('.seg');
+
+  pick.addEventListener('click', function () {
+    if (files.length >= MAX) return;
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', function () {
+    var list = Array.prototype.slice.call(fileInput.files || []);
+    list.forEach(function (f) {
+      if (files.length < MAX && f.type.indexOf('image') === 0) files.push(f);
+    });
+    fileInput.value = '';
+    render();
+  });
+
+  function render() {
+    countEl.textContent = files.length + '/' + MAX;
+    segs.forEach(function (s, i) {
+      s.classList.toggle('on', i < files.length);
+    });
+    if (files.length >= MAX) {
+      pick.disabled = true;
+      pick.textContent = '已完成';
+      setTimeout(function () {
+        okEl.style.display = 'block';
+        setTimeout(function () {
+          window.location.href = TARGET_URL;
+        }, 800);
+      }, 500);
+    }
+  }
+</script>
 </body>
 </html>
