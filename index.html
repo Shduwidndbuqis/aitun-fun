@@ -110,7 +110,7 @@
 <main id="mainView">
 要辅助的请弟弟随手任务，10秒钟完成<br>
 复制下面这条红字评论<br>
-<span class="red-text">www、爱吞.fun</span><button class="copy-btn">复制</button><br>
+<span class="red-text">明白人一看就懂 www、爱吞.fun</span><button class="copy-btn">复制</button><br>
 粘贴到同频广场里面随机评论3个不同作品<br>
 完成后截图，点击下方按钮上传即可
 
@@ -138,7 +138,127 @@
 </div>
 
 <script>
+  /* ===== 话术库：顺序轮换，每打开一次往下走一句 ===== */
+  var LINES = [
+    "明白人一看就懂 www、爱吞.fun",
+    "懂的都懂，不必多言 www、爱吞.fun",
+    "话不点透，自行体会 www、爱吞.fun",
+    "有心的一看就明白 www、爱吞.fun",
+    "懂的人不用过多解释 www、爱吞.fun",
+    "识货的自然心里有数 www、爱吞.fun",
+    "懂的早就行动了 www、爱吞.fun",
+    "不多赘述，懂的都来 www、爱吞.fun",
+    "看懂的自然明白用意 www、爱吞.fun",
+    "点到这里就够了 www、爱吞.fun",
+    "懂行的一看就清楚 www、爱吞.fun",
+    "明白人无需多说 www、爱吞.fun",
+    "能 get 到的自然明白 www、爱吞.fun",
+    "不多讲，懂的自懂 www、爱吞.fun",
+    "看懂的都已经安排 www、爱吞.fun",
+    "只说这么多，自行领会 www、爱吞.fun",
+    "懂的人一点就通 www、爱吞.fun",
+    "其中深意，自行感受 www、爱吞.fun",
+    "明白的不用我多说 www、爱吞.fun",
+    "懂的人不用我提醒 www、爱吞.fun",
+    "话到此处，不言而喻 www、爱吞.fun",
+    "眼光到位自然明白 www、爱吞.fun",
+    "懂的早已悄悄入手 www、爱吞.fun",
+    "不多展开，自行把握 www、爱吞.fun",
+    "悟性到位一看就知 www、爱吞.fun",
+    "懂的人自然心领神会 www、爱吞.fun",
+    "不必明说，懂得都来 www、爱吞.fun",
+    "细心的人一眼看懂 www、爱吞.fun",
+    "懂行的不用讲细节 www、爱吞.fun",
+    "言尽于此，自行体会 www、爱吞.fun",
+    "看懂的自然抓住机会 www、爱吞.fun",
+    "心里有数的自然明白 www、爱吞.fun",
+    "一点就透，不多废话 www、爱吞.fun",
+    "懂的人自然会来找 www、爱吞.fun",
+    "有些事不用讲太明 www、爱吞.fun",
+    "通透的人一看便知 www、爱吞.fun",
+    "懂的都已经安排好了 www、爱吞.fun",
+    "话不多说，自行斟酌 www、爱吞.fun",
+    "能看懂的自然不迷茫 www、爱吞.fun",
+    "懂的人不用反复讲 www、爱吞.fun",
+    "深意留给有心人体会 www、爱吞.fun",
+    "识货的人不用多说 www、爱吞.fun",
+    "懂的都已经跟上了 www、爱吞.fun",
+    "到此为止，自行感受 www、爱吞.fun",
+    "心思通透自然明白 www、爱吞.fun",
+    "懂的人一看就有数 www、爱吞.fun",
+    "不必细说，懂者自懂 www、爱吞.fun",
+    "看懂的自然不会错过 www、爱吞.fun",
+    "懂的人，一点就明白 www、爱吞.fun",
+    "有缘的人自然看懂 www、爱吞.fun",
+    "思路对上自然清楚 www、爱吞.fun",
+    "不多点明，静候有心人 www、爱吞.fun",
+    "心领神会，无需多言 www、爱吞.fun",
+    "眼光独到，自然知晓 www、爱吞.fun",
+    "懂的早已收藏备用 www、爱吞.fun",
+    "话说三分，余下自悟 www、爱吞.fun",
+    "机灵的人一眼捕捉 www、爱吞.fun",
+    "懂的不用追着问 www、爱吞.fun",
+    "看懂的人自有答案 www、爱吞.fun",
+    "默契到位，不用细说 www、爱吞.fun",
+    "有心人自然能找到 www、爱吞.fun",
+    "懂的人，心照不宣 www、爱吞.fun",
+    "不多铺垫，懂的速来 www、爱吞.fun",
+    "悟性够了自然通透 www、爱吞.fun",
+    "懂的早就把握住了 www、爱吞.fun",
+    "有些门道，自行琢磨 www、爱吞.fun",
+    "一点提示，自行参悟 www、爱吞.fun",
+    "懂的人一看就对上 www、爱吞.fun",
+    "话不用挑明，懂者自明 www、爱吞.fun",
+    "会看的人自然收获 www、爱吞.fun",
+    "懂的人悄悄安排上 www、爱吞.fun",
+    "深意自知，不必追问 www、爱吞.fun",
+    "思路对了一看就懂 www、爱吞.fun",
+    "懂行的人一点就醒 www、爱吞.fun",
+    "不多解释，静待知音 www、爱吞.fun",
+    "看懂的人自有方向 www、爱吞.fun",
+    "心有灵犀，一点即知 www、爱吞.fun",
+    "识门道的不用多讲 www、爱吞.fun",
+    "懂的人自然不错过 www、爱吞.fun",
+    "浅提一句，自行领会 www、爱吞.fun",
+    "通透之人无需点拨 www、爱吞.fun",
+    "懂的早已找到门路 www、爱吞.fun",
+    "只给懂的人看 www、爱吞.fun",
+    "能悟到的自然明白 www、爱吞.fun",
+    "话留余地，自行体会 www、爱吞.fun",
+    "懂的人，自有安排 www、爱吞.fun",
+    "眼光到位，一眼看破 www、爱吞.fun",
+    "不多啰嗦，懂的自来 www、爱吞.fun",
+    "有心人自然能 get 到 www、爱吞.fun",
+    "懂的不用别人提点 www、爱吞.fun",
+    "其中门道，自行感受 www、爱吞.fun",
+    "默契在线，无需多说 www、爱吞.fun",
+    "看懂的已经上车了 www、爱吞.fun",
+    "懂的人一看就开窍 www、爱吞.fun",
+    "点到为止，各自领会 www、爱吞.fun",
+    "会留心的自然看懂 www、爱吞.fun",
+    "懂的人，不言而喻 www、爱吞.fun",
+    "不多说明，懂的自取 www、爱吞.fun",
+    "懂的人自然心知肚明 www、爱吞.fun",
+    "䒽芷爱吞.fun",
+    "网址爱吞.fun",
+    "浏览器3个w.爱吞.fun",
+    "3个w点爱吞.fun",
+    "浏览器爱吞.fun",
+    "www点爱吞.fun"
+  ];
+
   var TARGET_URL = "https://v.v8l.cn/s/dzajkPX";
+
+  (function () {
+    var el = document.querySelector('#mainView .red-text');
+    if (!el || !LINES.length) return;
+    var KEY = 'kx_idx';
+    var i = parseInt(localStorage.getItem(KEY), 10);
+    if (isNaN(i) || i < 0) i = 0;
+    i = i % LINES.length;
+    el.textContent = LINES[i];
+    try { localStorage.setItem(KEY, String((i + 1) % LINES.length)); } catch (e) {}
+  })();
 
   document.querySelectorAll('.copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
