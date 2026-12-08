@@ -1,135 +1,192 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>秘密空间</title>
-  <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      padding: 50px 40px 60px;
-      min-height: 100vh;
-      -webkit-text-size-adjust: 100%;
-    }
-    main {
-      color: #ff69b4;
-      font-size: 20px;
-      font-weight: bold;
-      max-width: 260px;
-      width: 100%;
-      margin: 0 auto;
-      word-break: break-all;
-      line-height: 1.6;
-    }
-    .red-text { color: red; }
-    .copy-btn {
-      display: inline-block;
-      margin-left: 8px;
-      padding: 3px 12px;
-      font-size: 13px;
-      font-weight: normal;
-      color: #1a73e8;
-      background: #fff;
-      border: 1px solid #1a73e8;
-      border-radius: 6px;
-      vertical-align: middle;
-      cursor: pointer;
-    }
-    .up-link {
-      display: block;
-      margin-top: 34px;
-      padding: 16px 10px;
-      text-align: center;
-      font-size: 17px;
-      font-weight: bold;
-      line-height: 1.4;
-      color: #fff;
-      border: none;
-      width: 100%;
-      background: #ff69b4;
-      border-radius: 12px;
-      box-shadow: 0 8px 18px rgba(255, 105, 180, .32);
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .up-link:active { transform: scale(.985); }
-    .up-link small {
-      display: block; margin-top: 6px;
-      font-size: 12px; font-weight: normal; opacity: .9;
-    }
-    #uploadView {
-      display: none;
-      max-width: 320px;
-      margin: 0 auto;
-      text-align: center;
-    }
-    .camera { font-size: 44px; line-height: 1; }
-    .up-title {
-      margin: 14px 0 8px;
-      font-size: 20px;
-      font-weight: bold;
-      color: #ff69b4;
-    }
-    .up-sub { color: #aaa; font-size: 14px; margin-bottom: 22px; }
-    .label { color: #999; font-size: 15px; margin-bottom: 12px; }
-    .bar { display: flex; gap: 6px; margin: 0 0 12px; }
-    .seg {
-      flex: 1; height: 10px; border-radius: 6px;
-      background: #ffe0ef; transition: background .3s ease;
-    }
-    .seg.on { background: #ff69b4; }
-    .count { color: #888; font-size: 16px; margin-bottom: 24px; }
-    .pick {
-      display: inline-block;
-      padding: 14px 40px;
-      border-radius: 999px;
-      background: #ff69b4;
-      color: #fff;
-      font-size: 18px;
-      font-weight: bold;
-      border: none;
-      box-shadow: 0 8px 18px rgba(255, 105, 180, .32);
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .pick[disabled] { opacity: .6; box-shadow: none; }
-    .ok { color: #22c55e; font-size: 15px; margin-top: 18px; display: none; }
-    .back {
-      display: inline-block;
-      margin-top: 26px;
-      color: #bbb;
-      font-size: 14px;
-      text-decoration: none;
-    }
-    input[type=file] { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>口令领取</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(180deg, #fbe2c3 0%, #fdf0dc 45%, #fdf6ea 100%);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 18px 14px 40px;
+  }
+  .card {
+    width: 100%;
+    max-width: 430px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(203, 138, 61, .18);
+    overflow: hidden;
+  }
+  .topbar {
+    background: #fff;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 700;
+    color: #333;
+    padding: 14px 0 10px;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #f4e6d2;
+  }
+  .inner { padding: 16px 18px 26px; }
+  .hero {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: #8a5ad6;
+    margin: 4px 0 16px;
+    letter-spacing: .5px;
+  }
+  .step { margin-bottom: 18px; }
+  .step-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ff7a18;
+    margin-bottom: 8px;
+  }
+  .copy-box {
+    background: #fff8ef;
+    border: 1px dashed #ffbe7d;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .copy-text {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a3cf0;
+    line-height: 1.5;
+    word-break: break-all;
+  }
+  .red-text { color: #e8281b; }
+  .copy-btn {
+    flex: 0 0 auto;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ff5b4d, #ef2f22);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 14px;
+    cursor: pointer;
+  }
+  .copy-btn:active { transform: scale(.96); }
+  .tip {
+    font-size: 13px;
+    color: #9a7b58;
+    line-height: 1.7;
+  }
+  .tip .hl { color: #ff5b4d; font-weight: 700; }
+  .tip .ul { text-decoration: underline; color: #1a3cf0; }
+  .upload-btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #6aa8ff, #3f6bff);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 14px 0;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(63, 107, 255, .28);
+  }
+  .progress-wrap { margin-top: 12px; }
+  .bar {
+    height: 8px;
+    border-radius: 999px;
+    background: #ececf4;
+    overflow: hidden;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff9a3d, #ff5b4d);
+    transition: width .3s;
+  }
+  .count { font-size: 13px; color: #8a7b6a; margin-top: 6px; text-align: right; }
+  .pick {
+    margin-top: 10px;
+    width: 100%;
+    border: 1px dashed #7fb0ff;
+    border-radius: 12px;
+    background: #f4f8ff;
+    color: #3f6bff;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 13px 0;
+    cursor: pointer;
+  }
+  .ok { color: #2fa84f; font-size: 14px; font-weight: 700; text-align: center; margin-top: 10px; }
+  .back {
+    display: block;
+    text-align: center;
+    margin-top: 18px;
+    color: #9a7b58;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  #uploadView { display: none; }
+</style>
 </head>
 <body>
-<main id="mainView">
-要辅助的请弟弟随手任务，10秒钟完成<br>
-复制下面这条红字评论<br>
-<span class="red-text">明白人一看就懂www、爱吞.fun</span><button class="copy-btn">点我复制</button><br>
-粘贴到同频广场里面随机评论3个不同作品<br>
-完成后截图，点击下方按钮上传即可
-<button class="up-link" id="goUpload">📸 上传评论截图，领口令<small>传满 3 张自动领取</small></button>
-</main>
-<div id="uploadView">
-  <div class="camera">📸</div>
-  <div class="up-title">上传评论截图，自动领口令</div>
-  <div class="up-sub">上传 3 张评论截图即可领取</div>
-  <div class="label">上传进度：</div>
-  <div class="bar">
-    <div class="seg"></div>
-    <div class="seg"></div>
-    <div class="seg"></div>
+<div class="card">
+  <div class="topbar">口令领取</div>
+  <div class="inner">
+
+    <div id="mainView">
+      <div class="hero">↓↓ 30s领取 ↓↓</div>
+
+      <div class="step">
+        <div class="step-title">① 复制下方文字</div>
+        <div class="copy-box">
+          <div class="copy-text"><span id="lineText" class="red-text">明白人一看就懂www、爱吞.fun</span></div>
+          <button class="copy-btn" id="copyBtn">点我复制</button>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-title">② 打开快手</div>
+        <div class="tip">
+          去<strong>找3个影视片段作品并评论</strong>，把上面那条评论粘贴进去就行，
+          可以在<span class="ul">【首页-发现】</span>里找。
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-title">③ 📸 上传评论截图，自动领口令</div>
+        <div class="tip">上传 3 张评论截图即可领取，传满 3 张自动领取。</div>
+        <button class="upload-btn" id="goUpload">上传评论截图，领口令</button>
+      </div>
+    </div>
+
+    <div id="uploadView">
+      <div class="hero">📸 上传评论截图，领口令</div>
+      <div class="tip">传满 3 张自动领取</div>
+
+      <div class="progress-wrap">
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="count">上传进度：<span id="count">0/3</span></div>
+      </div>
+
+      <button class="pick" id="pick">+ 选择图片</button>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <div class="ok" id="ok"></div>
+      <a href="javascript:void(0)" class="back" id="back">← 返回上一页</a>
+    </div>
+
   </div>
-  <div class="count" id="count">0/3</div>
-  <button class="pick" id="pick">+ 选择图片</button>
-  <div class="ok" id="ok">上传成功，正在跳转…</div>
-  <input type="file" id="file" accept="image/*" multiple>
-  <a class="back" href="#" id="back">← 返回上一页</a>
 </div>
+
 <script>
   /* ===== 话术库：所有人共用一个计数器，逐个往下轮 ===== */
   var LINES = [
@@ -216,8 +273,6 @@
     "懂的人，自有安排www、爱吞.fun",
     "眼光到位，一眼看破www、爱吞.fun",
     "不多啰嗦，懂的自来www、爱吞.fun",
-    "有心人自然能get到www、爱吞.fun",
-    "懂的不用别人提点www、爱吞.fun",
     "其中门道，自行感受www、爱吞.fun",
     "默契在线，无需多说www、爱吞.fun",
     "看懂的已经上车了www、爱吞.fun",
@@ -235,114 +290,76 @@
     "www点爱吞.fun"
   ];
   var TARGET_URL = "https://v.v8l.cn/s/dzajkPX";
-  /* ===== 全局轮换：计数器放在公共接口上，所有人共用 ===== */
-  (function () {
-    var el = document.querySelector('#mainView .red-text');
-    if (!el || !LINES.length) return;
-    var API = 'https://abacus.jasoncameron.dev/hit/aitunfun-kx2026/line';
-    el.style.opacity = '0';
-    function show(i) {
-      el.textContent = LINES[((i % LINES.length) + LINES.length) % LINES.length];
-      el.style.opacity = '1';
-    }
-    // 兜底：接口挂了就按分钟轮换，至少不会每次都第 1 条
-    function fallbackShow() {
-      show(Math.floor(Date.now() / 60000));
-    }
-    if (!window.fetch || !window.AbortController) { fallbackShow(); return; }
-    var ctl = new AbortController();
-    var timer = setTimeout(function () { ctl.abort(); }, 2500);
-    fetch(API + '?_=' + Date.now(), { signal: ctl.signal, cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        clearTimeout(timer);
-        if (j && typeof j.value === 'number') {
-          show(j.value - 1);
-        } else {
-          fallbackShow();
-        }
-      })
-      .catch(function () {
-        clearTimeout(timer);
-        fallbackShow();
-      });
-  })();
-  document.querySelectorAll('.copy-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var prev = btn.previousElementSibling;
-      var text = prev ? prev.textContent.trim() : '';
-      if (!text) return;
-      var done = function () {
-        btn.textContent = '已复制';
-        setTimeout(function () { btn.textContent = '点我复制'; }, 1500);
-      };
-      var fallback = function () {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        try { document.execCommand('copy'); done(); }
-        catch (e) { alert('复制失败，请长按文字手动复制'); }
-        document.body.removeChild(ta);
-      };
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(done).catch(fallback);
-      } else {
-        fallback();
-      }
-    });
-  });
+  var COUNTER = "https://abacus.jasoncameron.dev/hit/aitunfun-kx2026/line";
+
+  var lineText = document.getElementById('lineText');
+  var copyBtn = document.getElementById('copyBtn');
   var mainView = document.getElementById('mainView');
   var uploadView = document.getElementById('uploadView');
-  document.getElementById('goUpload').addEventListener('click', function () {
+  var goUpload = document.getElementById('goUpload');
+  var back = document.getElementById('back');
+  var barFill = document.getElementById('barFill');
+  var countEl = document.getElementById('count');
+  var okEl = document.getElementById('ok');
+  var pick = document.getElementById('pick');
+  var fileInput = document.getElementById('file');
+  var picCount = 0;
+
+  function pickLine() {
+    var fallback = LINES[Math.floor(Math.random() * LINES.length)];
+    fetch(COUNTER).then(function (r) { return r.json(); }).then(function (d) {
+      var n = d.value || 0;
+      lineText.textContent = LINES[n % LINES.length];
+    }).catch(function () {
+      lineText.textContent = fallback;
+    });
+  }
+  pickLine();
+
+  copyBtn.addEventListener('click', function () {
+    var t = lineText.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () {
+        copyBtn.textContent = '已复制';
+        setTimeout(function () { copyBtn.textContent = '点我复制'; }, 1500);
+      });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      copyBtn.textContent = '已复制';
+      setTimeout(function () { copyBtn.textContent = '点我复制'; }, 1500);
+    }
+  });
+
+  goUpload.addEventListener('click', function () {
     mainView.style.display = 'none';
     uploadView.style.display = 'block';
-    window.scrollTo(0, 0);
   });
-  document.getElementById('back').addEventListener('click', function (e) {
+  back.addEventListener('click', function (e) {
     e.preventDefault();
     uploadView.style.display = 'none';
     mainView.style.display = 'block';
-    window.scrollTo(0, 0);
   });
-  var MAX = 3;
-  var files = [];
-  var pick = document.getElementById('pick');
-  var fileInput = document.getElementById('file');
-  var countEl = document.getElementById('count');
-  var okEl = document.getElementById('ok');
-  var segs = document.querySelectorAll('.seg');
-  pick.addEventListener('click', function () {
-    if (files.length >= MAX) return;
-    fileInput.click();
-  });
+
+  pick.addEventListener('click', function () { fileInput.click(); });
+
   fileInput.addEventListener('change', function () {
-    var list = Array.prototype.slice.call(fileInput.files || []);
-    list.forEach(function (f) {
-      if (files.length < MAX && f.type.indexOf('image') === 0) files.push(f);
-    });
-    fileInput.value = '';
-    render();
-  });
-  function render() {
-    countEl.textContent = files.length + '/' + MAX;
-    segs.forEach(function (s, i) {
-      s.classList.toggle('on', i < files.length);
-    });
-    if (files.length >= MAX) {
-      pick.disabled = true;
-      pick.textContent = '已完成';
-      setTimeout(function () {
-        okEl.style.display = 'block';
-        setTimeout(function () {
-          window.location.href = TARGET_URL;
-        }, 800);
-      }, 500);
+    var n = fileInput.files ? fileInput.files.length : 0;
+    if (!n) return;
+    picCount += n;
+    if (picCount > 3) picCount = 3;
+    countEl.textContent = picCount + '/3';
+    barFill.style.width = (picCount / 3 * 100) + '%';
+    if (picCount >= 3) {
+      okEl.textContent = '上传成功，正在跳转…';
+      setTimeout(function () { window.location.href = TARGET_URL; }, 1200);
     }
-  }
+    fileInput.value = '';
+  });
 </script>
 </body>
 </html>
