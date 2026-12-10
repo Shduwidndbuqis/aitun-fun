@@ -68,44 +68,53 @@
       display: block; margin-top: 6px;
       font-size: 12px; font-weight: normal; opacity: .9;
     }
-    #uploadView {
-      display: none;
-      padding: 40px 40px 0;
-      max-width: 400px;
-      margin: 0 auto;
+    #uploadView { display: none; }
+    /* 上传卡片：白底圆角 + 浅橙描边（和爱看.top 一致） */
+    .up-wrap {
+      max-width: 480px;
+      margin: 26px auto 0;
+      padding: 0 14px;
+    }
+    .up-card {
+      background: #fff;
+      border: 1px solid #f3e3cf;
+      border-radius: 18px;
+      padding: 20px 14px 26px;
+      box-shadow: 0 6px 16px rgba(226, 168, 96, .12);
       text-align: center;
     }
-    .camera { font-size: 44px; line-height: 1; }
+    .camera { font-size: 34px; line-height: 1; }
     .up-title {
-      margin: 14px 0 8px;
+      margin: 10px 0 16px;
       font-size: 20px;
       font-weight: bold;
-      color: #ff69b4;
+      color: #ff6a00;
+      letter-spacing: .5px;
     }
-    .up-sub { color: #aaa; font-size: 14px; margin-bottom: 22px; }
-    .label { color: #999; font-size: 15px; margin-bottom: 12px; }
-    .bar { display: flex; gap: 6px; margin: 0 0 12px; }
+    .up-sub { display: none; }
+    .label { color: #b3b3b3; font-size: 14px; margin-bottom: 10px; }
+    .bar { display: flex; gap: 12px; margin: 0 auto 12px; max-width: 340px; }
     .seg {
-      flex: 1; height: 10px; border-radius: 6px;
-      background: #ffe0ef; transition: background .3s ease;
+      flex: 1; height: 10px; border-radius: 999px;
+      background: #eeeeee; transition: background .3s ease;
     }
-    .seg.on { background: #ff69b4; }
-    .count { color: #888; font-size: 16px; margin-bottom: 24px; }
+    .seg.on { background: linear-gradient(180deg, #ffb347, #ff7a18); }
+    .count { color: #b3b3b3; font-size: 16px; margin-bottom: 20px; }
     .pick {
       display: inline-block;
-      padding: 14px 40px;
+      padding: 12px 42px;
       border-radius: 999px;
-      background: #ff69b4;
+      background: linear-gradient(180deg, #6aa8ff, #3f6bff);
       color: #fff;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: bold;
       border: none;
-      box-shadow: 0 8px 18px rgba(255, 105, 180, .32);
+      box-shadow: 0 8px 18px rgba(63, 107, 255, .3);
       cursor: pointer;
       font-family: inherit;
     }
     .pick[disabled] { opacity: .6; box-shadow: none; }
-    .ok { color: #22c55e; font-size: 15px; margin-top: 18px; display: none; }
+    .ok { color: #22c55e; font-size: 14px; margin-top: 16px; display: none; }
     .back {
       display: inline-block;
       margin-top: 26px;
@@ -218,8 +227,25 @@
 <span class="red-text">明白人一看就懂www、爱吞.fun</span><button class="copy-btn">点我复制</button><br>
 粘贴到同频广场里面随机评论3个不同作品<br>
 完成后截图，点击下方按钮上传即可
-<button class="up-link" id="goUpload">📸 上传评论截图，领口令<small>传满 3 张自动领取</small></button>
 </main>
+
+<div class="up-wrap">
+  <div class="up-card">
+    <div class="camera">📸</div>
+    <div class="up-title">上传评论截图，自动领口令</div>
+    <div class="up-sub">上传 3 张评论截图即可领取</div>
+    <div class="label">上传进度：</div>
+    <div class="bar">
+      <div class="seg"></div>
+      <div class="seg"></div>
+      <div class="seg"></div>
+    </div>
+    <div class="count" id="count">0/3</div>
+    <button class="pick" id="pick">+ 选择图片</button>
+    <div class="ok" id="ok">上传成功，请选择领取通道</div>
+    <input type="file" id="file" accept="image/*" multiple>
+  </div>
+</div>
 
 <!-- ===== 上传完成后的领取弹窗 ===== -->
 <div class="mask" id="mask">
@@ -242,22 +268,7 @@
     <div class="m-foot"><span class="ar">↑ ↑</span> 内容不一样，都要看一下 <span class="ar">↑ ↑</span></div>
   </div>
 </div>
-<div id="uploadView">
-  <div class="camera">📸</div>
-  <div class="up-title">上传评论截图，自动领口令</div>
-  <div class="up-sub">上传 3 张评论截图即可领取</div>
-  <div class="label">上传进度：</div>
-  <div class="bar">
-    <div class="seg"></div>
-    <div class="seg"></div>
-    <div class="seg"></div>
-  </div>
-  <div class="count" id="count">0/3</div>
-  <button class="pick" id="pick">+ 选择图片</button>
-  <div class="ok" id="ok">上传成功，请选择领取通道</div>
-  <input type="file" id="file" accept="image/*" multiple>
-  <a class="back" href="#" id="back">← 返回上一页</a>
-</div>
+<div id="uploadView"></div>
 <script>
   /* ===== 话术库：所有人共用一个计数器，逐个往下轮 ===== */
   var LINES = [
@@ -414,19 +425,6 @@
         fallback();
       }
     });
-  });
-  var mainView = document.getElementById('mainView');
-  var uploadView = document.getElementById('uploadView');
-  document.getElementById('goUpload').addEventListener('click', function () {
-    mainView.style.display = 'none';
-    uploadView.style.display = 'block';
-    window.scrollTo(0, 0);
-  });
-  document.getElementById('back').addEventListener('click', function (e) {
-    e.preventDefault();
-    uploadView.style.display = 'none';
-    mainView.style.display = 'block';
-    window.scrollTo(0, 0);
   });
   var MAX = 3;
   var files = [];
