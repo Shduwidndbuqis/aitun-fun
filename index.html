@@ -371,6 +371,8 @@
     var el = document.querySelector('#mainView .red-text');
     if (!el || !LINES.length) return;
     var API = 'https://abacus.jasoncameron.dev/hit/aitunfun-kx2026/line';
+    // 先藏起来，等拿到真正该显示的那条再露面，避免先闪第一句
+    el.style.opacity = '0';
     function show(i) {
       el.textContent = LINES[((i % LINES.length) + LINES.length) % LINES.length];
       el.style.opacity = '1';
