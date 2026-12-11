@@ -46,6 +46,29 @@
       vertical-align: middle;
       cursor: pointer;
     }
+    .up-link {
+      display: block;
+      margin-top: 34px;
+      padding: 16px 10px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: bold;
+      line-height: 1.4;
+      color: #fff;
+      border: none;
+      width: 100%;
+      background: #ff69b4;
+      border-radius: 12px;
+      box-shadow: 0 8px 18px rgba(255, 105, 180, .32);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .up-link:active { transform: scale(.985); }
+    .up-link small {
+      display: block; margin-top: 6px;
+      font-size: 12px; font-weight: normal; opacity: .9;
+    }
+    #uploadView { display: none; }
     /* 上传卡片：白底圆角 + 浅橙描边（和爱看.top 一致） */
     .up-wrap {
       max-width: 480px;
@@ -92,8 +115,15 @@
     }
     .pick[disabled] { opacity: .6; box-shadow: none; }
     .ok { color: #22c55e; font-size: 14px; margin-top: 16px; display: none; }
+    .back {
+      display: inline-block;
+      margin-top: 26px;
+      color: #bbb;
+      font-size: 14px;
+      text-decoration: none;
+    }
     input[type=file] { display: none; }
-
+  
     /* ===== 领取弹窗（白色大卡） ===== */
     .mask {
       position: fixed;
@@ -238,6 +268,7 @@
     <div class="m-foot"><span class="ar">↑ ↑</span> 内容不一样，都要看一下 <span class="ar">↑ ↑</span></div>
   </div>
 </div>
+<div id="uploadView"></div>
 <script>
   /* ===== 话术库：所有人共用一个计数器，逐个往下轮 ===== */
   var LINES = [
@@ -318,7 +349,7 @@
     "话留余地，自行体会www、爱吞.fun",
     "懂的人，自有安排www、爱吞.fun",
     "眼光到位，一眼看破www、爱吞.fun",
-    "其中门道，自行感受www、爱吞.fun",
+        "其中门道，自行感受www、爱吞.fun",
     "默契在线，无需多说www、爱吞.fun",
     "看懂的已经上车了www、爱吞.fun",
     "懂的人一看就开窍www、爱吞.fun",
@@ -395,6 +426,16 @@
     });
   });
   var MAX = 3;
+  /* ===== 上传次数统计：只记次数，不传图片 ===== */
+  var COUNT_API = 'https://abacus.jasoncameron.dev/hit/aitunfun-kx2026/upload';
+  var counted = false;
+  function countUpload() {
+    if (counted) return;
+    counted = true;
+    try {
+      fetch(COUNT_API + '?_=' + Date.now(), { cache: 'no-store' }).catch(function () {});
+    } catch (e) {}
+  }
   var files = [];
   var pick = document.getElementById('pick');
   var fileInput = document.getElementById('file');
@@ -421,6 +462,7 @@
     if (files.length >= MAX) {
       pick.disabled = true;
       pick.textContent = '已完成';
+      countUpload();
       setTimeout(function () {
         okEl.style.display = 'block';
         setTimeout(showMask, 500);
