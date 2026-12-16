@@ -73,7 +73,7 @@
 // 口令校验：页面里只存口令的 SHA-256，源码里看不到明文
 var PASS_HASH = "4f1fc03cc188c69872039f66d0141e3244335903a1f1f3fda425f5255199abfa";   // 由生成脚本写入
 var MANIFEST = "https://aikan-2026top.oss-cn-hongkong.aliyuncs.com/aitun/kan.json";
-var host = location.origin;
+var host = "https://aikan-2026top.oss-cn-hongkong.aliyuncs.com";   // 图片所在 OSS 桶
 var DATA = null, CUR = "all";
 
 function sha256(s){
