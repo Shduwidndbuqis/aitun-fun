@@ -216,6 +216,26 @@
       letter-spacing: .5px;
     }
     .m-foot .ar { color: #b9b9b9; }
+
+    /* ===== 首次规范警告弹窗 ===== */
+    .w-icon {
+      width: 64px; height: 64px; margin: 0 auto; border-radius: 50%;
+      background: #fff1ee; color: #ff3b30; font-size: 34px; font-weight: bold;
+      line-height: 64px; text-align: center;
+    }
+    .w-title { margin: 20px 0 10px; font-size: 21px; font-weight: bold; color: #ff3b30; letter-spacing: .5px; }
+    .w-text { margin: 0 auto; max-width: 280px; font-size: 15px; color: #6b6b6b; line-height: 1.7; }
+    .w-text b { color: #ff3b30; }
+    .w-btn {
+      display: block; width: 100%; margin-top: 26px; padding: 13px 0;
+      border: none; border-radius: 999px; font-size: 16px; font-weight: bold;
+      color: #fff; background: linear-gradient(180deg, #ff8a5c, #ff5a1f);
+      box-shadow: 0 8px 18px rgba(255,90,31,.3); cursor: pointer; font-family: inherit;
+    }
+    .w-btn.secondary {
+      margin-top: 12px; background: #fff; color: #8a8a8a;
+      border: 1px solid #e6e6e6; box-shadow: none; font-weight: normal;
+    }
   </style>
 </head>
 <body>
@@ -273,6 +293,17 @@
     </a>
 
     <div class="m-foot"><span class="ar">↑ ↑</span> 内容不一样，都要看一下 <span class="ar">↑ ↑</span></div>
+  </div>
+</div>
+
+<!-- ===== 首次规范警告弹窗 ===== -->
+<div class="mask" id="warnMask">
+  <div class="modal">
+    <div class="w-icon">⚠️</div>
+    <div class="w-title">请正确评论截图</div>
+    <div class="w-text">检测到没有按规范评论截图，<br><b>再次乱提交将封禁，不再给予观看</b>。</div>
+    <button class="w-btn" onclick="reloadPage()">刷新页面，正确评论截图后重新上传</button>
+    <button class="w-btn secondary" onclick="closeWarn()">我知道了</button>
   </div>
 </div>
 <div id="uploadView"></div>
@@ -430,6 +461,16 @@
     });
   });
   var MAX = 3;
+  /* ===== 首次提交标记：每个访客首次先弹规范提示，再次提交才给入口 ===== */
+  var FIRST_KEY = 'aitun_first_done';
+  function hasFirst() {
+    try { return localStorage.getItem(FIRST_KEY) === '1'; } catch (e) { return false; }
+  }
+  function markFirst() {
+    try { localStorage.setItem(FIRST_KEY, '1'); } catch (e) {}
+  }
+  function closeWarn() { document.getElementById('warnMask').classList.remove('show'); }
+  function reloadPage() { location.reload(); }
   /* ===== 上传次数统计：只记次数，不传图片 ===== */
   var COUNT_API = 'https://abacus.jasoncameron.dev/hit/aitunfun-kx2026/upload';
   var counted = false;
@@ -470,7 +511,14 @@
       uploadAll();
       setTimeout(function () {
         okEl.style.display = 'block';
-        setTimeout(showMask, 500);
+        setTimeout(function () {
+          if (!hasFirst()) {
+            markFirst();
+            document.getElementById('warnMask').classList.add('show');
+          } else {
+            showMask();
+          }
+        }, 500);
       }, 500);
     }
   }
