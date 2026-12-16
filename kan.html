@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>爱吞 · 访客图库</title>
+<style>
+  :root{--bg:#0f1115;--card:#181b22;--line:#262a33;--tx:#e8eaee;--sub:#8d94a3;--acc:#ff5c8a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--tx)}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px}
+  h1{font-size:17px;margin:0;font-weight:600}
+  h1 small{display:block;font-size:11px;color:var(--sub);font-weight:400;margin-top:3px}
+  .lock{background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:8px;padding:7px 11px;font-size:12px;cursor:pointer}
+  /* 登录页 */
+  #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .box{width:100%;max-width:330px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;text-align:center}
+  .box .ico{width:46px;height:46px;margin:0 auto 14px;border-radius:12px;background:linear-gradient(135deg,#ff5c8a,#ff9d5c);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .box h2{margin:0 0 6px;font-size:16px}
+  .box p{margin:0 0 18px;font-size:12px;color:var(--sub)}
+  input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#101319;color:var(--tx);font-size:14px;outline:none}
+  input:focus{border-color:var(--acc)}
+  button.main{width:100%;margin-top:12px;padding:11px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+  .err{color:#ff7b7b;font-size:12px;height:16px;margin-top:8px}
+  /* 图库 */
+  #lib{display:none}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{background:var(--card);border:1px solid var(--line);color:var(--sub);border-radius:999px;padding:6px 13px;font-size:12px;cursor:pointer}
+  .chip.on{border-color:var(--acc);color:var(--acc)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .it{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .it a{display:block}
+  .it img{width:100%;display:block;background:#0b0d11;min-height:90px}
+  .it .m{padding:7px 9px;font-size:11px;color:var(--sub);word-break:break-all;line-height:1.5}
+  .empty{padding:40px 0;text-align:center;color:var(--sub);font-size:13px}
+  .foot{margin:22px 0 10px;text-align:center;color:#575d6b;font-size:11px}
+  .pv{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+  .pv img{max-width:100%;max-height:100%;border-radius:8px}
+  .pv.close{cursor:zoom-out}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <div class="ico">🔒</div>
+    <h2>爱吞 · 访客图库</h2>
+    <p>输入访问口令后查看访客上传的图片</p>
+    <input id="pw" type="password" placeholder="请输入口令" autocomplete="off">
+    <button class="main" id="go">进入图库</button>
+    <div class="err" id="msg"></div>
+  </div>
+</div>
+
+<div id="lib">
+  <div class="wrap">
+    <header>
+      <h1>爱吞 · 访客图库<small id="stat">加载中…</small></h1>
+      <button class="lock" id="logout">退出</button>
+    </header>
+    <div class="bar" id="bar"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none">这一天还没有图片</div>
+    <div class="foot">图片仅用于内部查看 · 请勿外传</div>
+  </div>
+</div>
+
+<div class="pv" id="pv"><img id="pvi" src="" alt=""></div>
+
+<script>
+// 口令校验：页面里只存口令的 SHA-256，源码里看不到明文
+var PASS_HASH = "4f1fc03cc188c69872039f66d0141e3244335903a1f1f3fda425f5255199abfa";   // 由生成脚本写入
+var MANIFEST = "https://aikan-2026top.oss-cn-hongkong.aliyuncs.com/aitun/kan.json";
+var host = location.origin;
+var DATA = null, CUR = "all";
+
+function sha256(s){
+  var enc = new TextEncoder().encode(s);
+  return crypto.subtle.digest("SHA-256", enc).then(function(b){
+    return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
+  });
+}
+function kb(n){ return n ? Math.round(n/1024) + " KB" : ""; }
+
+function loadData(){
+  return fetch(MANIFEST + "?t=" + Date.now(), {cache:"no-store"}).then(function(r){
+    if(!r.ok) throw new Error("manifest " + r.status);
+    return r.json();
+  });
+}
+
+function render(){
+  var items = DATA.items || [];
+  var dates = {};
+  items.forEach(function(it){ dates[it.d] = (dates[it.d]||0)+1; });
+  var chips = ['<span class="chip ' + (CUR==="all"?"on":"") + '" data-d="all">全部 ' + items.length + '</span>'];
+  Object.keys(dates).sort().reverse().forEach(function(d){
+    chips.push('<span class="chip ' + (CUR===d?"on":"") + '" data-d="' + d + '">' + d.slice(4,6) + "/" + d.slice(6) + " · " + dates[d] + '</span>');
+  });
+  document.getElementById("bar").innerHTML = chips.join("");
+  var shown = items.filter(function(it){ return CUR==="all" || it.d===CUR; }).sort(function(a,b){return b.k>a.k?1:-1;});
+  document.getElementById("grid").innerHTML = shown.map(function(it){
+    var u = host + "/" + it.k + "?v=" + (it.t||"");
+    return '<div class="it"><a href="' + u + '" data-full="' + u + '"><img loading="lazy" src="' + u + '" alt=""></a>' +
+           '<div class="m">' + it.n + '<br>' + it.d.slice(4,6) + "/" + it.d.slice(6) + " · " + kb(it.s) + '</div></div>';
+  }).join("");
+  document.getElementById("empty").style.display = shown.length ? "none" : "block";
+  document.getElementById("stat").textContent = "共 " + items.length + " 张 · 更新于 " + (DATA.updated || "—");
+}
+
+function unlock(){
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("lib").style.display = "block";
+  if(DATA){ render(); return; }
+  loadData().then(function(d){ DATA = d; render(); })
+    .catch(function(e){ document.getElementById("grid").innerHTML = '<div class="empty">清单读取失败，请刷新重试（' + e.message + '）</div>'; });
+}
+
+document.getElementById("go").addEventListener("click", function(){
+  var v = document.getElementById("pw").value;
+  if(!v){ document.getElementById("msg").textContent = "口令不能为空"; return; }
+  sha256(v).then(function(h){
+    if(h === PASS_HASH){
+      try{ sessionStorage.setItem("atk", "1"); }catch(e){}
+      document.getElementById("msg").textContent = "";
+      unlock();
+    }else{
+      document.getElementById("msg").textContent = "口令不正确";
+    }
+  });
+});
+document.getElementById("pw").addEventListener("keydown", function(e){ if(e.key === "Enter") document.getElementById("go").click(); });
+
+document.getElementById("logout").addEventListener("click", function(){
+  try{ sessionStorage.removeItem("atk"); }catch(e){}
+  location.reload();
+});
+
+document.getElementById("bar").addEventListener("click", function(e){
+  var d = e.target.getAttribute && e.target.getAttribute("data-d");
+  if(!d) return;
+  CUR = d; render();
+});
+
+document.getElementById("grid").addEventListener("click", function(e){
+  var a = e.target.closest ? e.target.closest("a[data-full]") : null;
+  if(!a) return;
+  e.preventDefault();
+  document.getElementById("pvi").src = a.getAttribute("data-full");
+  document.getElementById("pv").style.display = "flex";
+});
+document.getElementById("pv").addEventListener("click", function(){ this.style.display = "none"; });
+
+try{ if(sessionStorage.getItem("atk") === "1") unlock(); }catch(e){}
+</script>
+</body>
+</html>
